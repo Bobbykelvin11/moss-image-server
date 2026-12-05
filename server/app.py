@@ -73,12 +73,13 @@ def build_job_params(req: GenerateRequest):
         raise HTTPException(422, "width and height must be multiples of 16")
     if req.width * req.height > MAX_PIXELS:
         raise HTTPException(422, f"image too large (max {MAX_PIXELS} pixels)")
+    user_prompt = req.prompt.replace(TRIGGER, " ").strip(" ,\n\t") or req.prompt.strip()
     if req.adult:
-        prompt = f"{TRIGGER}, {req.prompt.strip()}"
+        prompt = f"{TRIGGER}, {user_prompt}"
         negative = ", ".join(x for x in (ADULT_NEGATIVE, QUALITY_NEGATIVE, req.negative_prompt.strip()) if x)
         scale = req.lora_scale
     else:
-        prompt = req.prompt.strip()
+        prompt = user_prompt
         negative = ", ".join(x for x in (SAFE_NEGATIVE, ADULT_NEGATIVE, QUALITY_NEGATIVE,
                                          req.negative_prompt.strip()) if x)
         scale = 0.0

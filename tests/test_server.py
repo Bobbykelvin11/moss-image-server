@@ -53,3 +53,8 @@ def test_guardrails_and_validation():
     assert post("x", adult=False, prompt="the underage").status_code == 400  # not toggleable
     assert c.post("/generate", headers=H, json={"prompt": "x", "image": "abc", "init_image": "abc", "width": 256, "height": 256, "steps": 1}).status_code == 200  # unknown upload fields ignored
     assert not any(k in srv.GenerateRequest.model_fields for k in ("image", "init_image", "mask", "strength", "face"))
+
+def test_trigger_not_duplicated():
+    c = client()
+    c.post("/generate", headers=H, json={"prompt": "moss_xvstyle, an adult woman", "width": 256, "height": 256, "steps": 1})
+    assert srv.PIPE["pipe"].calls[-1]["prompt"] == "moss_xvstyle, an adult woman"
